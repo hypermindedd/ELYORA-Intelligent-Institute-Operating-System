@@ -3,6 +3,12 @@ const registry = JSON.parse(readFileSync(new URL("../engines/registry.v1.json", 
 if (registry.status !== "IN_DESIGN" || registry.schemaVersion !== 1 || !Array.isArray(registry.engines) || registry.engines.length !== 20) {
   throw Error("Engine registry count/status/version invalid");
 }
+// The parent constitution v1.17.0 defines ELY-ENG-01 through ELY-ENG-17.
+const parentIds = Array.from({ length: 17 }, (_, index) => "E" + String(index + 1).padStart(2, "0"));
+if (registry.parentRegistryVersion !== "1.17.0" ||
+    registry.parentEngineRange !== parentIds[0] + "-" + parentIds.at(-1)) {
+  throw Error("Parent engine registry does not match the pinned constitution");
+}
 const ids = new Set();
 for (const [i, engine] of registry.engines.entries()) {
   const expected = "I" + String(i+1).padStart(2,"0");
@@ -17,7 +23,7 @@ for (const [i, engine] of registry.engines.entries()) {
     throw Error("Protected ELYORA mutation forbidden in "+engine.id);
   }
   if (engine.sourceOfTruth.includes("ELYORA") && engine.allowedStateWrites.length) throw Error("External ELYORA engine cannot be written locally");
-  if (engine.parentEngineReuse.some((p) => !/^E(0[1-9]|1[0-5])$/.test(p))) throw Error("Invalid ELYORA parent engine reference");
+  if (engine.parentEngineReuse.some((p) => !parentIds.includes(p))) throw Error("Invalid ELYORA parent engine reference");
 }
 const byId = new Map(registry.engines.map((engine) => [engine.id,engine]));
 const visited = new Set(), visiting = new Set();

@@ -101,3 +101,14 @@ for (const [label, override, reason] of [
     assert.deepEqual(readGuidedLearningScope({ ...fixture, ...override }), { allowed: false, reason });
   });
 }
+
+test("practice may finish exactly when the teacher's directive expires", async () => {
+  const result = await startGuidedPractice({ ...fixture, at: "2026-11-08T08:50:00.000Z" });
+  assert.equal(result.allowed, true);
+  assert.equal(result.integration, "BLOCKED_NOT_CONNECTED");
+});
+
+test("the entire requested practice must fit within the remaining teacher-approved time", async () => {
+  const result = await startGuidedPractice({ ...fixture, at: "2026-11-08T08:50:00.001Z" });
+  assert.deepEqual(result, { allowed: false, reason: "DURATION_DENIED" });
+});

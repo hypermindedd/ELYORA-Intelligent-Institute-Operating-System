@@ -24,7 +24,9 @@ Each engine manifest must eventually define ID, owner, purpose, inbound/outbound
 | I19 | Executive & Operational Analytics | Institute derived projections | P1 | aggregate privacy-safe data |
 | I20 | Multilingual Programs & Curriculum Catalog | Institute metadata | P1 | not a local mastery engine |
 
-## Parent ELYORA reuse map — source registry E01–E15
+## Parent ELYORA reuse map
+
+The parent constitution v1.17.0 defines 17 owners (ELY-ENG-01 through ELY-ENG-17). Institute manifests use E01 through E17 as local references. The following descriptions reflect the original 15 references. New Institute-to-parent assignments require a versioned capability contract and owner review.
 E01 visual: shared brand DNA, distinct UI. E02 journey: only official compatible port. E03 diagnostic: authorized educational evidence. E04 assessment: read authorized evidence, no duplicate mastery. E05 lesson: invoke within permitted scope. E06 story: cultural modules after verification. E07 archive: authorized retrieval. E08 identity/relationship: warm persona/consent. E09 safety/governance: privacy principles + Institute enforcement. E10 runtime: session and conversation where verified. E11 prompt/context: historical source explicitly notes compiler NOT IMPLEMENTED; don't assume runtime. E12 tool integration: whitelist and audit. E13 QA: reuse test strategy. E14 observability: trace without private payload. E15 release: versioning and gates.
 
 **Source:** hypermindedd/Elyora-EnglishMastery/docs/03-ENGINE-REGISTRY-FA.md. All E01–E15 availability marked UNVERIFIED in this repository unless direct integration evidence is attached.

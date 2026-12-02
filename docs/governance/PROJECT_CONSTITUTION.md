@@ -22,7 +22,7 @@ Existing highest-authority project constitution > approved ADRs > approved sourc
 8. For each significant change: audit -> owner -> source-of-truth -> contracts -> events -> projections -> authorization/privacy -> OpenAPI -> implementation -> tests -> security/privacy/ELYORA regression -> evidence.
 9. No claimed PASS without evidence; statuses are distinct: PLANNED, IN DESIGN, IMPLEMENTED, OFFLINE VERIFIED/CONTRACT PASS, CONNECTED STAGING PASS, CONNECTED PRODUCTION PASS, BLOCKED, NEEDS REVIEW.
 10. BUILD-23 remains protected; BUILD-24's detect -> explain -> recommend -> assign -> act -> measure -> re-evaluate cycle is retained.
-11. The parent 15-engine registry E01-E15 consists of architectural documents unless runtime evidence proves executable availability.
+11. The parent constitution v1.17.0 registers 17 architectural owners (ELY-ENG-01 through ELY-ENG-17). Executable availability requires runtime evidence.
 12. Per-language support, teaching qualifications and formal certification must have their own evidence gates.
 
 ## Change control
