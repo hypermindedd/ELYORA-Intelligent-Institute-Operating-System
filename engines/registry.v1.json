@@ -1,11 +1,12 @@
 {
   "registryId": "EI-OS-ENGINE-REGISTRY",
   "schemaVersion": 1,
-  "asOf": "2026-11-07",
+  "asOf": "2026-12-02",
   "status": "IN_DESIGN",
   "meaning": "Conceptual bounded capabilities, not necessarily separately deployed services.",
   "authoritativeParent": "hypermindedd/Elyora-EnglishMastery",
-  "parentEngineRange": "E01-E15",
+  "parentEngineRange": "E01-E17",
+  "parentRegistryVersion": "1.17.0",
   "engines": [
     {
       "id": "I01",

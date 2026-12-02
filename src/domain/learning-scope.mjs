@@ -70,7 +70,8 @@ export function evaluatePracticeAccess({ directive, actor, activity, at }) {
   if (directive.excludedTopics.includes(activity.topicId) ||
       !directive.allowedTopics.includes(activity.topicId)) return denied("TOPIC_DENIED");
   if (!directive.allowedActivityTypes.includes(activity.activityType)) return denied("ACTIVITY_TYPE_DENIED");
-  if (activity.minutes > directive.maxSessionMinutes) return denied("DURATION_DENIED");
+  const remainingMinutes = (Date.parse(directive.expiresAt) - Date.parse(at)) / 60_000;
+  if (activity.minutes > Math.min(directive.maxSessionMinutes, remainingMinutes)) return denied("DURATION_DENIED");
   return {
     allowed: true, reason: "WITHIN_APPROVED_SCOPE",
     directiveId: directive.directiveId, directiveVersion: directive.version
