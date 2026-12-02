@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { scopeEvent } from "../application/scope-event.mjs";
 import { transitionLearningScope } from "../application/learning-scope-transition.mjs";
 
 /**
@@ -23,14 +24,8 @@ export function createLearningScopeCommitter({ transact, now = Date.now }) {
       if (!next) return false;
 
       const revision = randomUUID();
-      const eventId = randomUUID();
       await putScope({ directive: next, revision });
-      await enqueue({
-        eventId, eventType: "institute.learning_scope." + next.status,
-        schemaVersion: 1, occurredAt, tenantId, actorId, subjectId: next.studentId,
-        correlationId: eventId, classification: "student_private",
-        payload: { directiveId: next.directiveId, directiveVersion: next.version, revision }
-      });
+      await enqueue(scopeEvent(next, revision, actorId, occurredAt));
       return true;
     }, { tenantId });
   };

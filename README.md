@@ -68,3 +68,5 @@ Run `npm run demo:live` for the separate local WebRTC audio lab. Open its compan
 ### Teacher qualification rehearsal
 
 Run `npm run demo:teacher -- fr-FR` or `npm run demo:teacher -- en-GB` for a moderated text rehearsal with fictional identities. The independent reviewer chooses the learner's follow-up and records task-specific observations. See the [qualification protocol](docs/architecture/TEACHER_LIVE_ASSESSMENT_FA.md) for evidence limits and the scoped live-voice pilot.
+
+The [first directive pilot workspace](apps/pilot/README.md) provides the teacher and student workflow backed by Clerk identity and PostgreSQL scope policy.

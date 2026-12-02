@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تمرین هدایت‌شده | الیورا اینستیتو</title>
+  <link rel="stylesheet" href="/workspace.css">
+  <script type="module" src="/workspace.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">الیورا <span>اینستیتو</span></a>
+    <div id="account" class="tools" hidden><div id="organizations"></div><button id="sign-out" type="button">خروج</button></div>
+    <button id="locale" type="button" lang="en" dir="ltr">English</button>
+  </header>
+  <main>
+    <h1 id="page-title">تمرین هدایت‌شده</h1>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="sign-in"></div>
+    <button id="refresh" type="button" hidden>تازه‌سازی</button>
+    <section id="teacher" hidden aria-labelledby="create-title">
+      <h2 id="create-title">ساخت دستور تمرین</h2>
+      <form id="create" autocomplete="off">
+        <label><span id="student-label">شاگرد</span><select name="studentId" dir="ltr" required></select></label>
+        <label><span id="exercise-label">تمرین</span><select name="exerciseId" required></select></label>
+        <label><span id="start-label">شروع به وقت دستگاه</span><input name="startsAt" type="datetime-local" dir="ltr" required></label>
+        <label><span id="end-label">مهلت به وقت دستگاه</span><input name="expiresAt" type="datetime-local" dir="ltr" required></label>
+        <label><span id="minutes-label">دقیقه</span><input name="minutes" type="number" dir="ltr" min="1" value="10" required></label>
+        <button id="create-button" type="submit">ذخیرهٔ پیش‌نویس</button>
+      </form>
+    </section>
+    <section id="directives" hidden aria-labelledby="directives-title">
+      <h2 id="directives-title">دستورهای تمرین</h2>
+      <ul id="directive-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

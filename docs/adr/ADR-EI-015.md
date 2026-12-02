@@ -1,0 +1,11 @@
+# ADR-EI-015 — First teacher-authored learning directive
+
+Status: proposed for connected use. The pilot separates organizational authorization from educational execution.
+
+Institute Learning Scope owns the directive lifecycle. The pilot web entry point uses a Clerk session and a server-owned organization-to-tenant map. PostgreSQL determines the role, the currently assigned teacher, and the active student. The server's pilot catalog supplies versioned curriculum, locale, topic and activity metadata. The browser selects a catalog item and supplies the student and timebox. It never writes ELYORA Core state.
+
+The collection contract adds GET and POST at /api/v1/scope-workspace. POST accepts only studentId, exerciseId, startsAt, expiresAt and minutes, plus an Idempotency-Key UUID. It creates a proposed v2 directive with a server-generated ID. Existing approval and revocation routes keep their If-Match semantics. Approval is explicit. Students see only the effective allowlist and only during the approved time window.
+
+Use a unique key scoped to tenant and teacher. The transaction locks the current assignment and both memberships, binds the directive to the assignment generation, and writes the private proposed event with the directive. Exact retries return the existing directive. Changed inputs using the same key return 409. Revocation or reassignment closes access before replay. A generic 503 can be retried with the same key. No email, display name, private note or instructional content enters the new event. The student invalidation consumer receives approved and revoked facts. Proposed facts are acknowledged without creating an invalidation marker.
+
+The pilot web entry point is independent from the public offline preview server and preserves its art and capabilities. The connected gate requires two real Clerk organizations, server-only application credentials, the configured curriculum owner and the transfer of a created directive from teacher to student through the browser. Roll back by unmounting the pilot entry point and retaining directives, idempotency receipts and private audit events. Disable new writes before reverting any worker that cannot acknowledge proposed events.

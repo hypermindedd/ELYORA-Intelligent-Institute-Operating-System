@@ -49,3 +49,12 @@ Workflow https://github.com/hypermindedd/ELYORA-Intelligent-Institute-Operating-
 - `npm run check` on Node 24.22.1: six structural schema checks, one 20-engine registry check and 62 native tests passed. Eighteen tests cover the new guided-practice composition, including revoked assignments, tampered approvals, invalid versions and cross-tenant access.
 - `npm run demo`: teacher approval and student scope resolve within the simulated assignment. The parent integration is `BLOCKED_NOT_CONNECTED`. Its scope is offline policy simulation.
 - This increment runs in memory through an internal application entry point. The version-two policy now rejects version-one data decorated with version-two fields. The existing version-one policy is still available to its original callers. Connected migration remains subject to a reviewed mapping.
+
+## 2026-12-02 — EI-P1 first teacher directive
+
+- Recovery base: `4432e98e28ab0a1852f3e54fd72eaab49c702258`. Database additions are migration 006 and service-role grants 003.
+- Local environment: Node 24, PostgreSQL 16.14 and Chromium 143. `npm run check` passed 104 tests. `npm run build:campus` and `npm run demo` passed. The Python contract suite matched 20 expected outcomes.
+- The PostgreSQL and Chromium integration suite passed 16 tests with `EI_SCOPE_BROWSER=1 node --test integration/postgres-learning-scope.mjs`. Coverage includes signature and expiry validation, concurrent creation, replay after lost browser response, rollback after an outbox failure, cross-tenant access, explicit approval, revocation and expiry.
+- Browser tests use two independent browser contexts and a test identity-provider frontend that supplies signed fixture tokens. The app verifies those signatures with the Clerk SDK and reads PostgreSQL through its least-privilege application role. Connected Clerk staging and ELYORA Core execution remain unverified.
+
+[ADR and rollback](../adr/ADR-EI-015.md) · [Pilot configuration](../../apps/pilot/README.md)
