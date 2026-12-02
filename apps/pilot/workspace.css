@@ -1,0 +1,60 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/vazirmatn.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+:root {
+  color: #173c3b;
+  background: #f9f4eb;
+  font-family: Vazirmatn, system-ui, sans-serif;
+  line-height: 1.65;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  padding: .8rem max(1rem, 5vw);
+  border-bottom: 1px solid #bee0d4;
+  background: #edf6f1;
+}
+.brand { margin-inline-end: auto; font-size: 1.2rem; font-weight: 850; text-decoration: none; color: inherit }
+.brand span { font-weight: 500 }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem }
+main { width: min(58rem, 100%); margin: 0 auto; padding: 1.5rem 1rem 3rem }
+h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem) }
+h2 { margin: 0 0 .75rem; font-size: 1.3rem }
+section {
+  margin-block-start: 1.2rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid #cee1d6;
+  border-radius: 1rem;
+  background: #fffdf9;
+}
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .8rem; align-items: end }
+label { display: grid; gap: .24rem; min-width: 0 }
+button, select, input {
+  font: inherit;
+  color: inherit;
+  min-height: 2.65rem;
+  min-width: 0;
+  padding: .3rem .6rem;
+  border-radius: .55rem;
+  border: 1px solid #7d9a8e;
+  background: white;
+}
+button { cursor: pointer; font-weight: 650 }
+button[type="submit"] { background: #165c53; color: white; border-color: #165c53 }
+button:disabled { opacity: .58; cursor: default }
+:focus-visible { outline: 3px solid #a34925; outline-offset: 3px }
+[hidden] { display: none !important }
+#status:empty { display: none }
+ul { padding: 0; margin: 0; list-style: none }
+li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .7rem 0; overflow-wrap: anywhere }
+li + li { border-top: 1px solid #e1ece6 }
+li > span { flex: 1 1 13rem }
+bdi { unicode-bidi: isolate }

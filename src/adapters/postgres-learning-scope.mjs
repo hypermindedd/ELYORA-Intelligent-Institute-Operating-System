@@ -23,6 +23,12 @@ async function first(client, sql, params) {
   return result.rows[0] ?? null;
 }
 
+export function enqueueScopeEvent(client, event) {
+  return client.query(`
+    INSERT INTO ei_scope.outbox (tenant_id, event_id, occurred_at, envelope)
+    VALUES ($1, $2, $3, $4)`, [event.tenantId, event.eventId, event.occurredAt, event]);
+}
+
 export function createPostgresLearningScopeStore(pool) {
   return {
     loadActor({ tenantId, actorId }) {
@@ -48,9 +54,7 @@ export function createPostgresLearningScopeStore(pool) {
               WHERE tenant_id = $1 AND directive_id = $2`, [tenantId, directive.directiveId, directive, revision]);
             if (result.rowCount !== 1) throw Error("Locked directive missing");
           },
-          enqueue: event => client.query(`
-            INSERT INTO ei_scope.outbox (tenant_id, event_id, occurred_at, envelope)
-            VALUES ($1, $2, $3, $4)`, [tenantId, event.eventId, event.occurredAt, event]),
+          enqueue: event => enqueueScopeEvent(client, event),
         }));
       } catch (error) {
         if (error?.code === "40001" || error?.code === "40P01") return false;
@@ -61,15 +65,19 @@ export function createPostgresLearningScopeStore(pool) {
 }
 
 /** verifyBearer owns token validation and the trusted subject-to-tenant mapping. */
+export function createScopeAuthenticator(store, verifyBearer) {
+  return async token => {
+    const identity = await verifyBearer(token);
+    if (typeof identity?.subject !== "string" || !identity.subject ||
+        typeof identity.tenantId !== "string" || !identity.tenantId) return null;
+    return store.loadActor({ actorId: identity.subject, tenantId: identity.tenantId });
+  };
+}
+
 export function createPostgresLearningScopeHandler({ pool, verifyBearer, now }) {
   const store = createPostgresLearningScopeStore(pool);
   return createLearningScopeHandler({
-    async authenticateBearer(token) {
-      const identity = await verifyBearer(token);
-      if (typeof identity?.subject !== "string" || !identity.subject ||
-          typeof identity.tenantId !== "string" || !identity.tenantId) return null;
-      return store.loadActor({ actorId: identity.subject, tenantId: identity.tenantId });
-    },
+    authenticateBearer: createScopeAuthenticator(store, verifyBearer),
     loadScope: store.loadScope,
     commitScope: createLearningScopeCommitter({ transact: store.transact, now }),
     now,

@@ -6,6 +6,9 @@ on:
       - 'db/migrations/**'
       - 'db/access/**'
       - 'integration/postgres-learning-scope.mjs'
+      - 'apps/pilot/**'
+      - 'package.json'
+      - 'package-lock.json'
       - 'src/adapters/**'
       - 'src/application/**'
       - 'src/domain/**'
@@ -14,8 +17,8 @@ permissions:
   contents: read
 jobs:
   postgres-scope:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     services:
       postgres:
         image: postgres:16
@@ -30,6 +33,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      EI_SCOPE_BROWSER: "1"
       EI_SCOPE_TEST_DATABASE: postgres://postgres:postgres@127.0.0.1:5432/ei_scope_test
       EI_SCOPE_TEST_APP_DATABASE: postgres://ei_scope_test:ei_scope_test@127.0.0.1:5432/ei_scope_test
     steps:
@@ -37,7 +41,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install the test-only PostgreSQL driver
-        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund pg@8.16.3
-      - name: Verify isolated PostgreSQL authorization and atomic writes
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify PostgreSQL policy, atomic writes and the pilot browser flow
         run: node --test integration/postgres-learning-scope.mjs

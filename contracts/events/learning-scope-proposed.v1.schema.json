@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LearningScopeProposedV1",
+  "description": "Restricted Institute fact recording the creation of a teacher draft.",
+  "allOf": [
+    { "$ref": "../schemas/event-envelope.v1.schema.json" },
+    {
+      "properties": {
+        "eventType": { "const": "institute.learning_scope.proposed" },
+        "classification": { "const": "student_private" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["directiveId", "directiveVersion", "revision"],
+          "properties": {
+            "directiveId": { "type": "string", "minLength": 1 },
+            "directiveVersion": { "type": "integer", "minimum": 2 },
+            "revision": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" }
+          }
+        }
+      }
+    }
+  ]
+}

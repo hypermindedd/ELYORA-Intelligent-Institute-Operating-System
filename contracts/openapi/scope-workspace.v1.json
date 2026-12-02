@@ -1,0 +1,150 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EI-OS first directive workspace",
+    "version": "1.0.0-draft",
+    "description": "Pilot Institute command and views. All results are private and non-cacheable."
+  },
+  "security": [{ "serverBearer": [] }],
+  "paths": {
+    "/api/v1/scope-workspace": {
+      "get": {
+        "operationId": "readScopeWorkspace",
+        "responses": {
+          "200": {
+            "description": "Teacher or student view according to the current Institute role",
+            "content": { "application/json": { "schema": { "oneOf": [
+              { "$ref": "#/components/schemas/TeacherWorkspace" },
+              { "$ref": "#/components/schemas/StudentWorkspace" }
+            ] } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "operationId": "createScopeProposal",
+        "description": "An assigned teacher creates one proposal and a private outbox fact. Approval uses the existing learning-scopes contract. Retry uncertain outcomes with the same key and payload.",
+        "parameters": [
+          { "in": "header", "name": "Idempotency-Key", "required": true,
+            "schema": { "type": "string", "format": "uuid", "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-4[a-fA-F0-9]{3}-[89aAbB][a-fA-F0-9]{3}-[a-fA-F0-9]{12}$" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateCommand" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/DirectiveReceipt" },
+          "201": { "$ref": "#/components/responses/DirectiveReceipt" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "422": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "serverBearer": { "type": "http", "scheme": "bearer" } },
+    "responses": {
+      "Error": {
+        "description": "Generic error code. Missing and unauthorized resources share 404.",
+        "content": { "application/json": { "schema": {
+          "type": "object", "required": ["code"], "additionalProperties": false,
+          "properties": { "code": { "type": "string", "enum": [
+            "INVALID_REQUEST", "METHOD_NOT_ALLOWED", "UNAUTHENTICATED", "NOT_FOUND",
+            "IDEMPOTENCY_CONFLICT", "INVALID_DIRECTIVE", "SCOPE_UNAVAILABLE"
+          ] } }
+        } } }
+      },
+      "DirectiveReceipt": {
+        "description": "201 for a new proposal or 200 for a replay of the current lifecycle metadata",
+        "headers": { "Location": { "schema": { "type": "string", "format": "uri-reference" } } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherDirective" } } }
+      }
+    },
+    "schemas": {
+      "CommandId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" },
+      "Instant": { "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$" },
+      "CreateCommand": {
+        "type": "object", "additionalProperties": false,
+        "required": ["studentId", "exerciseId", "startsAt", "expiresAt", "minutes"],
+        "properties": {
+          "studentId": { "$ref": "#/components/schemas/CommandId" },
+          "exerciseId": { "$ref": "#/components/schemas/CommandId" },
+          "startsAt": { "$ref": "#/components/schemas/Instant" },
+          "expiresAt": { "$ref": "#/components/schemas/Instant" },
+          "minutes": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+        }
+      },
+      "TeacherDirective": {
+        "type": "object", "additionalProperties": false,
+        "required": ["directiveId", "studentId", "status", "revision", "startsAt", "expiresAt", "allowedTopics", "targetLanguageCode", "maxSessionMinutes"],
+        "properties": {
+          "directiveId": { "$ref": "#/components/schemas/CommandId" },
+          "studentId": { "type": "string" },
+          "revision": { "$ref": "#/components/schemas/CommandId" },
+          "status": { "enum": ["proposed", "approved", "revoked"] },
+          "startsAt": { "type": "string", "format": "date-time" },
+          "expiresAt": { "type": "string", "format": "date-time" },
+          "allowedTopics": { "type": "array", "items": { "type": "string" } },
+          "targetLanguageCode": { "type": "string" },
+          "maxSessionMinutes": { "type": "integer", "minimum": 1 },
+          "label": { "type": "string" },
+          "labelFa": { "type": "string" }
+        },
+        "dependentRequired": { "label": ["labelFa"], "labelFa": ["label"] }
+      },
+      "TeacherWorkspace": {
+        "type": "object", "additionalProperties": false, "required": ["role", "students", "exercises", "directives"],
+        "properties": {
+          "role": { "const": "teacher" },
+          "students": { "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["studentId"],
+            "properties": { "studentId": { "type": "string" } }
+          } },
+          "exercises": { "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "label", "labelFa", "maxMinutes"],
+            "properties": {
+              "id": { "$ref": "#/components/schemas/CommandId" },
+              "label": { "type": "string" }, "labelFa": { "type": "string" },
+              "maxMinutes": { "type": "integer", "minimum": 1 }
+            }
+          } },
+          "directives": { "type": "array", "items": { "$ref": "#/components/schemas/TeacherDirective" } }
+        }
+      },
+      "StudentWorkspace": {
+        "type": "object", "additionalProperties": false, "required": ["role", "directives"],
+        "properties": {
+          "role": { "const": "student" },
+          "directives": { "type": "array", "items": {
+            "oneOf": [
+              { "$ref": "./learning-scope.v1.json#/components/schemas/StudentScope" },
+              { "$ref": "#/components/schemas/LabeledStudentScope" }
+            ]
+          } }
+        }
+      },
+      "LabeledStudentScope": {
+        "$comment": "Projection of StudentScope with a label from the pilot catalog.",
+        "type": "object", "additionalProperties": false,
+        "required": ["directiveId", "directiveVersion", "programId", "programVersion", "targetLanguageCode", "localeVariant", "instructionLocale", "allowedTopics", "allowedActivityTypes", "maxSessionMinutes", "startsAt", "expiresAt", "label", "labelFa"],
+        "properties": {
+          "directiveId": { "type": "string" }, "directiveVersion": { "type": "integer", "minimum": 2 },
+          "programId": { "type": "string" }, "programVersion": { "type": "string" },
+          "targetLanguageCode": { "type": "string" }, "localeVariant": { "type": "string" }, "instructionLocale": { "type": "string" },
+          "allowedTopics": { "type": "array", "items": { "type": "string" } },
+          "allowedActivityTypes": { "type": "array", "items": { "type": "string" } },
+          "maxSessionMinutes": { "type": "integer", "minimum": 1 },
+          "startsAt": { "type": "string", "format": "date-time" }, "expiresAt": { "type": "string", "format": "date-time" },
+          "label": { "type": "string" }, "labelFa": { "type": "string" }
+        }
+      }
+    }
+  }
+}
